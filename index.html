@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Fast Top Up - Free Fire</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin:0;
+  background: var(--bg);
+  color: var(--text);
+}
+:root {
+  --bg:#f4f4f4;
+  --card:#ffffff;
+  --text:#111;
+  --primary:#ff0066;
+}
+.dark {
+  --bg:#121212;
+  --card:#1f1f1f;
+  --text:#fff;
+}
+header {
+  background:var(--primary);
+  padding:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:white;
+}
+button {
+  background:var(--primary);
+  color:white;
+  border:none;
+  padding:8px 12px;
+  border-radius:5px;
+  cursor:pointer;
+}
+section {
+  display:none;
+  padding:15px;
+}
+.active {display:block;}
+.card {
+  background:var(--card);
+  padding:10px;
+  margin:10px 0;
+  border-radius:8px;
+}
+input {
+  width:100%;
+  padding:8px;
+  margin:5px 0;
+  border-radius:5px;
+  border:1px solid #ccc;
+}
+nav button {
+  margin:3px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <b>🔥 FAST TOP UP FF</b>
+  <div>
+    <button onclick="toggleTheme()">🌙/☀️</button>
+    <button onclick="show('cart')">🛒 Panier</button>
+    <button onclick="show('history')">📜 Historique</button>
+    <button onclick="showAdmin()">🔒 Admin</button>
+  </div>
+</header>
+
+<nav style="padding:10px">
+  <button onclick="show('tarifs')">💎 Tarifs</button>
+</nav>
+
+<section id="tarifs" class="active">
+<h2>📌 TARIFS DIAMOND FF CHEZ FAST TOP UP</h2>
+
+<h3>Pack de diamond 🛒</h3>
+<div class="card">100+10💎 : 4900Ar <button onclick="add('100+10💎',4900)">Ajouter</button></div>
+<div class="card">200+20💎 : 9500Ar <button onclick="add('200+20💎',9500)">Ajouter</button></div>
+<div class="card">500+50💎 : 25000Ar <button onclick="add('500+50💎',25000)">Ajouter</button></div>
+<div class="card">1000+100💎 : 49000Ar <button onclick="add('1000+100💎',49000)">Ajouter</button></div>
+
+<h3>Pack de recharge par niveau🛒</h3>
+<div class="card">NIV 6 (120💎) : 3500Ar <button onclick="add('NIV 6',3500)">Ajouter</button></div>
+<div class="card">NIV 10-25 (200💎) : 4400Ar <button onclick="add('NIV 10-25',4400)">Ajouter</button></div>
+<div class="card">NIV 30 : 6400Ar <button onclick="add('NIV 30',6400)">Ajouter</button></div>
+
+<h3>Pack abonnement🛒</h3>
+<div class="card">Weekly : 11000Ar <button onclick="add('Weekly',11000)">Ajouter</button></div>
+<div class="card">Monthly : 50000Ar <button onclick="add('Monthly',50000)">Ajouter</button></div>
+</section>
+
+<section id="cart">
+<h2>🛒 Panier</h2>
+<div id="cartItems"></div>
+<b>Total: <span id="total">0</span> Ar</b><br><br>
+<button onclick="show('pay')">Procéder au paiement</button>
+</section>
+
+<section id="pay">
+<h2>💳 Paiement M'vola</h2>
+<p>Numéro: <b>0347871139</b><br>Nom: <b>Josiane</b></p>
+
+<input id="uid" placeholder="ID du joueur">
+<input id="name" placeholder="Nom Free Fire">
+<input id="trans" placeholder="ID de transaction M'vola">
+
+<button onclick="pay()">PAYER</button>
+</section>
+
+<section id="history">
+<h2>📜 Historique</h2>
+<div id="historyList"></div>
+</section>
+
+<section id="admin">
+<h2>🔐 ADMIN - Commandes</h2>
+<div id="adminList"></div>
+</section>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")||"[]");
+let orders = JSON.parse(localStorage.getItem("orders")||"[]");
+let theme = localStorage.getItem("theme")||"light";
+
+if(theme=="dark") document.body.classList.add("dark");
+
+function toggleTheme(){
+ document.body.classList.toggle("dark");
+ localStorage.setItem("theme", document.body.classList.contains("dark")?"dark":"light");
+}
+
+function show(id){
+ document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ renderCart(); renderHistory();
+}
+
+function add(name,price){
+ cart.push({name,price});
+ localStorage.setItem("cart",JSON.stringify(cart));
+ alert("Ajouté au panier");
+}
+
+function renderCart(){
+ let div=document.getElementById("cartItems");
+ let total=0;
+ div.innerHTML="";
+ cart.forEach((i)=>{
+  div.innerHTML+=`<div class="card">${i.name} - ${i.price}Ar</div>`;
+  total+=i.price;
+ });
+ document.getElementById("total").innerText=total;
+}
+
+function pay(){
+ let uid=document.getElementById("uid").value;
+ let name=document.getElementById("name").value;
+ let trans=document.getElementById("trans").value;
+ if(!uid||!name||!trans){alert("Remplis tous les champs");return;}
+ let total=cart.reduce((a,b)=>a+b.price,0);
+ let order={uid,name,trans,total,items:cart,status:"EN ATTENTE"};
+ orders.push(order);
+ localStorage.setItem("orders",JSON.stringify(orders));
+ cart=[]; localStorage.setItem("cart","[]");
+ alert("Commande envoyée - EN ATTENTE");
+ show("history");
+}
+
+function renderHistory(){
+ let div=document.getElementById("historyList");
+ div.innerHTML="";
+ orders.forEach(o=>{
+  div.innerHTML+=`<div class="card">UID:${o.uid}<br>Total:${o.total}Ar<br>Status:${o.status}</div>`;
+ });
+}
+
+function showAdmin(){
+ let pass=prompt("Mot de passe admin:");
+ if(pass==="1234"){
+   show("admin");
+   renderAdmin();
+ } else alert("Accès refusé");
+}
+
+function renderAdmin(){
+ let div=document.getElementById("adminList");
+ div.innerHTML="";
+ orders.forEach((o,i)=>{
+  div.innerHTML+=`<div class="card">
+  UID:${o.uid}<br>Nom:${o.name}<br>Transaction:${o.trans}<br>Total:${o.total}Ar
+  </div>`;
+ });
+}
+</script>
+
+</body>
+</html>
